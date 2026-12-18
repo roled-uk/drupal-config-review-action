@@ -1,0 +1,22 @@
+uuid: 44444444-4444-4444-8444-444444444444
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+    - user
+id: articles
+label: 'Recent articles'
+module: views
+base_table: node_field_data
+display:
+  default:
+    id: default
+    display_title: Default
+    display_plugin: default
+    display_options:
+      title: 'Recent articles'
+      pager:
+        type: mini
+        options:
+          items_per_page: 10

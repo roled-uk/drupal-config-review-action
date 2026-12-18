@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: npm test
+
+  self-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build two-commit fixture repository
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/demo/config/sync"
+          git -C "$RUNNER_TEMP/demo" init
+          git -C "$RUNNER_TEMP/demo" config --local user.name Fixture
+          fixture_domain=example.com
+          git -C "$RUNNER_TEMP/demo" config --local user.email "fixture@$fixture_domain"
+          git -C "$RUNNER_TEMP/demo" config --local commit.gpgsign false
+          cp -R test/fixtures/before/. "$RUNNER_TEMP/demo/config/sync/"
+          git -C "$RUNNER_TEMP/demo" add .
+          git -C "$RUNNER_TEMP/demo" commit -m 'Before configuration changes'
+          find "$RUNNER_TEMP/demo/config/sync" -maxdepth 1 -type f -name '*.yml' -delete
+          cp -R test/fixtures/after/. "$RUNNER_TEMP/demo/config/sync/"
+          git -C "$RUNNER_TEMP/demo" add .
+          git -C "$RUNNER_TEMP/demo" commit -m 'After configuration changes'
+      - name: Run local action
+        id: review
+        uses: ./
+        with:
+          path: ${{ runner.temp }}/demo
+          base: HEAD~1
+          head: HEAD
+      - name: Check review outputs
+        if: ${{ !cancelled() }}
+        env:
+          ADDED: ${{ steps.review.outputs.added }}
+          REMOVED: ${{ steps.review.outputs.removed }}
+          WARNINGS: ${{ steps.review.outputs.warnings }}
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          assert.ok(Number(process.env.ADDED) >= 1, 'added must be at least 1');
+          assert.ok(Number(process.env.REMOVED) >= 1, 'removed must be at least 1');
+          assert.ok(Number(process.env.WARNINGS) >= 1, 'warnings must be at least 1');
+          NODE

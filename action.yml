@@ -1,0 +1,42 @@
+name: Drupal Config Review
+description: Summarise Drupal configuration changes and warn reviewers about risky changes.
+branding:
+  icon: file-text
+  color: blue
+
+inputs:
+  config-dir:
+    description: Directory containing exported Drupal configuration.
+    default: config/sync
+  path:
+    description: Path to the repository to review.
+    default: .
+  base:
+    description: Base commit (defaults to the pull request base SHA, else HEAD~1).
+  head:
+    description: Head commit (defaults to the pull request head SHA, else HEAD).
+  comment:
+    description: Create or update a summary comment on a pull_request event.
+    default: 'false'
+  github-token:
+    description: GitHub token used to create or update the pull request comment.
+    default: ${{ github.token }}
+  fail-on-warning:
+    description: Fail the action after reporting if there are warnings.
+    default: 'false'
+
+outputs:
+  added:
+    description: Number of configuration objects added.
+  changed:
+    description: Number of configuration objects changed.
+  removed:
+    description: Number of configuration objects removed.
+  warnings:
+    description: Number of risky changes reported.
+  summary-path:
+    description: Path to the Markdown summary on the runner.
+
+runs:
+  using: node24
+  main: src/action.mjs

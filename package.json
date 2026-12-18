@@ -1,0 +1,11 @@
+{
+  "name": "drupal-config-review-action",
+  "version": "1.0.0",
+  "description": "Dependency-free plain-English reviews of Drupal configuration changes.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "drupal-config-review": "bin/drupal-config-review.js" },
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test" },
+  "files": ["bin/", "src/", "action.yml", "README.md", "LICENSE"]
+}

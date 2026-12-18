@@ -1,0 +1,11 @@
+uuid: 11111111-1111-4111-8111-111111111111
+langcode: en
+status: true
+dependencies: {  }
+name: Article
+type: article
+label: Article
+description: 'Use articles for news and updates.'
+new_revision: true
+preview_mode: 1
+display_submitted: true

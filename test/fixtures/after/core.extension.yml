@@ -1,0 +1,10 @@
+module:
+  devel: 0
+  node: 0
+  system: 0
+  text: 0
+  user: 0
+  views: 10
+theme:
+  claro: 0
+profile: standard
